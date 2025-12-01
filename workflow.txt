@@ -1,0 +1,110 @@
+🚫 Can Mobile App Access APIs in a Private AKS Cluster Directly?
+No — a private AKS cluster with an internal NGINX ingress is not publicly accessible by default.
+
+So if your services are only exposed via an internal ingress, mobile apps on the internet will not be able to reach them.
+
+🔐 Why?
+Internal Ingress: Only accessible within the Virtual Network (VNet).
+
+Mobile apps (on users' devices) connect from the public internet.
+
+So we need a secure entry point to bridge public traffic to private services.
+
+✅ Recommended Approach: Secure Public Entry via NGINX (Public IP) or App Gateway
+If you're sticking with NGINX Ingress, you need to expose it via a public IP using an Azure Load Balancer.
+
+Two Secure Options:
+Option	Expose Ingress	TLS	Cost	Best For
+1. Public NGINX LoadBalancer	Use Azure LB with Public IP	Let’s Encrypt via cert-manager	Low	Startups, Dev environments
+2. Azure App Gateway + AGIC	TLS at edge, internal routing to ingress	Let’s Encrypt or Key Vault	Medium/High	Enterprise, WAF, DDoS, PCI, etc.
+
+✅ Flow: Mobile App Calls APIs in Private AKS via NGINX (Public)
+Let’s break down the flow assuming:
+
+You use NGINX Ingress with a public IP.
+
+You secured it with Let’s Encrypt (HTTPS).
+
+Your AKS cluster is still private but allows inbound traffic through this public IP.
+
+🔁 High-Level Request Flow:
+pgsql
+Copy
+Edit
+User on Mobile App
+       |
+       v
+https://api.yourdomain.com (HTTPS)
+       |
+Azure Public Load Balancer
+       |
+NGINX Ingress Controller in Private AKS
+       |
+Routing to internal services (e.g., auth, product)
+       |
+Microservices respond with API data
+       |
+       v
+Mobile App renders data
+🧩 Detailed Step-by-Step API Call Flow (Example: Login)
+Step 1: Mobile App Requests /auth/login
+Makes HTTPS call to https://api.yourdomain.com/auth/login
+
+DNS resolves to your Azure public IP.
+
+Cert is trusted (Let's Encrypt TLS).
+
+Step 2: Azure Public Load Balancer
+Routes request to NGINX ingress controller via public IP.
+
+Ingress is running in private AKS, but it accepts public traffic.
+
+Step 3: NGINX Ingress Routes Traffic
+Based on host/path (/auth/login), it routes to the auth-service on port 80.
+
+Auth-service processes the login request.
+
+Step 4: Auth-Service Responds
+Response is routed back through:
+
+NGINX
+
+Azure LB
+
+Internet
+
+Reaches the mobile app
+
+🔐 Securing the Setup
+To protect your services and users:
+
+Security Layer	What to Do
+TLS	Use Let’s Encrypt with cert-manager
+IP Whitelisting	Restrict AKS API server access via authorized IP ranges
+Authentication	JWT or OAuth2 for your APIs
+Rate Limiting	Use NGINX annotations or WAF if using App Gateway
+DDoS	Consider Azure DDoS protection or move to App Gateway WAF
+
+🧭 Deployment Summary (NGINX-based Secure Public Access)
+Deploy NGINX ingress with Azure public IP
+
+Install cert-manager for Let's Encrypt
+
+Deploy your services (auth, product)
+
+Create ingress resources with:
+
+TLS annotations
+
+Host rules like api.yourdomain.com/auth
+
+Point your DNS to the public IP
+
+Mobile app calls your APIs over HTTPS
+
+✅ Final Notes
+AKS remains private, except the ingress controller which is selectively exposed.
+
+You can scale this up to App Gateway later.
+
+This setup is cost-effective and secure enough for many production workloads.

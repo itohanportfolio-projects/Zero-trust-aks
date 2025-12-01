@@ -1,0 +1,24 @@
+Error: a resource with the ID "/subscriptions/5f5cdb3f-97e1-430f-9a81-0fb60687767a/resourceGroups/rg-dev-network/providers/Microsoft.Network/virtualNetworks/vnet-dev/subnets/subnet-jumpserver" already exists - to be managed via Terraform this resource needs to be imported into the State. Please see the resource documentation for "azurerm_subnet" for more information
+│ 
+│   with azurerm_subnet.jumpserver,
+│   on main.tf line 55, in resource "azurerm_subnet" "jumpserver":
+│   55: resource "azurerm_subnet" "jumpserver" {
+│
+╵
+╷
+│ Error: updating Network Security Group Association for Subnet (Subscription: "5f5cdb3f-97e1-430f-9a81-0fb60687767a"
+│ Resource Group Name: "rg-dev-network"
+│ Virtual Network Name: "vnet-dev"
+│ Subnet Name: "subnet-app"): performing CreateOrUpdate: unexpected status 400 (400 Bad Request) with error: ApplicationGatewaySubnetInboundTrafficBlockedByNetworkSecurityGroup: Network security group /subscriptions/5f5cdb3f-97e1-430f-9a81-0fb60687767a/resourceGroups/rg-dev-network/providers/Microsoft.Network/networkSecurityGroups/nsg-app blocks incoming internet traffic on ports 65200 - 65535 to subnet /subscriptions/5f5cdb3f-97e1-430f-9a81-0fb60687767a/resourceGroups/rg-dev-network/providers/Microsoft.Network/virtualNetworks/vnet-dev/subnets/subnet-app, associated with Application Gateway /subscriptions/5f5cdb3f-97e1-430f-9a81-0fb60687767a/resourceGroups/rg-dev-network/providers/Microsoft.Network/applicationGateways/appgw_dev. This is not permitted for Application Gateways that have V2 Sku.
+│
+│   with azurerm_subnet_network_security_group_association.app_nsg_assoc,
+│   on main.tf line 90, in resource "azurerm_subnet_network_security_group_association" "app_nsg_assoc":
+│   90: resource "azurerm_subnet_network_security_group_association" "app_nsg_assoc" {
+│
+╵
+╷
+│ Error: a resource with the ID "/subscriptions/5f5cdb3f-97e1-430f-9a81-0fb60687767a/resourceGroups/rg-dev-network/providers/Microsoft.ContainerService/managedClusters/aks_dev" already exists - to be managed via Terraform this resource needs to be imported into the State. Please see the resource documentation for "azurerm_kubernetes_cluster" for more information
+│
+│   with module.aks.azurerm_kubernetes_cluster.aks_cluster,
+│   on modules/aks/main.tf line 6, in resource "azurerm_kubernetes_cluster" "aks_cluster":
+│    6: resource "azurerm_kubernetes_cluster" "aks_cluster" {

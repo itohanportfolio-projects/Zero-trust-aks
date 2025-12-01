@@ -1,0 +1,51 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+.terraformrc
+terraform.rc
+
+# Keys, certificates, and private material
+certs/
+*.key
+*.pem
+*.pfx
+*.crt
+*.der
+*.jks
+*.p12
+id_rsa
+id_dsa
+kubeconfig
+credentials
+
+# Kubernetes secrets (avoid committing secret manifests)
+**/secrets/
+**/secrets/*.yaml
+**/secrets/*.yml
+
+# Environment files
+.env
+.env.*
+
+# Editor / OS / build artifacts
+.vscode/
+.idea/
+node_modules/
+__pycache__/
+*.pyc
+*.iml
+*.sublime-workspace
+.DS_Store
+Thumbs.db
+*.swp
+*.log
+./deployments/secrets/
+./deployments2/secrets/
+./secret
